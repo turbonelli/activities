@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Für dich ✨</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+  /* ============================================================
+     FARBEN  (hier die Stimmung ändern)
+     ============================================================ */
+  :root{
+    --sky-1:#211A31; --sky-2:#2E2340; --sky-3:#3A2C50;
+    --ink:#FBF3E7; --muted:#C9BBD6; --gold:#F0C674;
+    --p1:#F2A65A;  /* Daheim · Aktiv        (oben rechts) */
+    --p2:#B39DDB;  /* Daheim · Wenig aktiv  (unten rechts) */
+    --p3:#6FD3C0;  /* Outdoor · Wenig aktiv (unten links) */
+    --p4:#F48FB1;  /* Outdoor · Aktiv = ?   (oben links) */
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:"Nunito",system-ui,sans-serif;color:var(--ink);
+    background:linear-gradient(160deg,var(--sky-1) 0%,var(--sky-2) 55%,var(--sky-3) 100%);
+    min-height:100vh;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+  }
+  .stars{position:fixed;inset:0;pointer-events:none;z-index:0;}
+  .stars i{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;opacity:.5;}
+  @media (prefers-reduced-motion: no-preference){ .stars i{animation:twinkle 4s ease-in-out infinite;} }
+  @keyframes twinkle{0%,100%{opacity:.15;}50%{opacity:.7;}}
+
+  .wrap{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:34px 20px 60px;}
+  .eyebrow{text-align:center;letter-spacing:.28em;text-transform:uppercase;font-size:.72rem;color:var(--gold);font-weight:700;margin-bottom:14px;}
+  h1{font-family:"Fraunces",serif;font-weight:900;font-optical-sizing:auto;font-size:clamp(2.1rem,7vw,3rem);line-height:1.05;text-align:center;margin:0 0 12px;}
+  .lead{text-align:center;color:var(--muted);font-size:1.02rem;line-height:1.55;max-width:34ch;margin:0 auto 6px;}
+  .hint-line{text-align:center;color:var(--gold);font-size:.9rem;margin:18px 0 22px;}
+
+  /* ---------- Matrix ---------- */
+  .map{position:relative;width:100%;aspect-ratio:1/1;max-width:460px;margin:0 auto;border-radius:22px;
+    background:radial-gradient(120% 120% at 50% 40%, rgba(255,255,255,.06), transparent 60%), rgba(255,255,255,.03);
+    border:1px solid rgba(255,255,255,.10);}
+  .axis{position:absolute;background:rgba(255,255,255,.16);}
+  .axis.v{left:50%;top:6%;bottom:6%;width:1px;transform:translateX(-.5px);}
+  .axis.h{top:50%;left:6%;right:6%;height:1px;transform:translateY(-.5px);}
+  .axlabel{position:absolute;font-size:.72rem;letter-spacing:.06em;color:var(--muted);white-space:nowrap;}
+  .ax-daheim{right:12px;top:50%;transform:translateY(-50%);}
+  .ax-outdoor{left:12px;top:50%;transform:translateY(-50%);}
+  .ax-aktiv{top:10px;left:50%;transform:translateX(-50%);}
+  .ax-wenig{bottom:10px;left:50%;transform:translateX(-50%);}
+
+  .pt{position:absolute;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;border:0;
+    cursor:pointer;padding:0;background:var(--c);box-shadow:0 0 0 0 var(--c),0 4px 14px rgba(0,0,0,.35);
+    transition:transform .18s ease, box-shadow .25s ease;outline-offset:4px;}
+  .pt::after{content:"";position:absolute;inset:-8px;border-radius:50%;
+    background:radial-gradient(circle,var(--c),transparent 70%);opacity:.35;transition:opacity .25s ease;}
+  @media (prefers-reduced-motion: no-preference){
+    .pt{animation:float 5s ease-in-out infinite;}
+    .pt:hover,.pt:focus-visible{animation:pulse 1s ease-in-out infinite;}
+  }
+  @keyframes float{0%,100%{margin-top:0;}50%{margin-top:-4px;}}
+  @keyframes pulse{
+    0%,100%{transform:translate(-50%,-50%) scale(1.18);}
+    50%{transform:translate(-50%,-50%) scale(1.42);}
+  }
+  /* Grundzustand fürs Hovern (auch bei reduzierter Bewegung sichtbar) */
+  .pt:hover,.pt:focus-visible{transform:translate(-50%,-50%) scale(1.28);margin-top:0;box-shadow:0 0 22px 2px var(--c),0 4px 14px rgba(0,0,0,.35);}
+  .pt:hover::after,.pt:focus-visible::after{opacity:.7;}
+  .pt.solved{box-shadow:0 0 20px 2px var(--c),0 4px 14px rgba(0,0,0,.35);}
+  .pt .glyph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-family:"Fraunces",serif;font-weight:900;font-size:15px;color:#fff;}
+
+  /* ---------- Hinweis-Karte ---------- */
+  .card{margin:26px auto 0;max-width:460px;min-height:96px;border-radius:18px;padding:20px 22px;
+    background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);
+    border-left:4px solid rgba(255,255,255,.14);transition:border-color .3s ease;}
+  .card .quad{font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;}
+  .card .clue{font-family:"Fraunces",serif;font-size:1.18rem;line-height:1.45;font-weight:400;}
+  .card.empty .clue{color:var(--muted);font-style:italic;}
+
+  footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:34px;line-height:1.6;}
+  footer .heart{color:var(--p4);}
+
+  /* ============================================================
+     MODAL (Quiz + Auflösung)
+     ============================================================ */
+  .scrim{position:fixed;inset:0;z-index:20;background:rgba(15,10,25,.72);backdrop-filter:blur(3px);
+    display:none;align-items:center;justify-content:center;padding:20px;}
+  .scrim.open{display:flex;}
+  .modal{position:relative;width:100%;max-width:420px;border-radius:22px;padding:26px 24px 24px;
+    background:linear-gradient(180deg,#312545,#271D39);border:1px solid rgba(255,255,255,.12);
+    border-top:4px solid var(--c,var(--gold));box-shadow:0 24px 60px rgba(0,0,0,.5);}
+  @media (prefers-reduced-motion: no-preference){ .scrim.open .modal{animation:pop .28s ease;} }
+  @keyframes pop{from{transform:translateY(14px) scale(.96);opacity:0;}to{transform:none;opacity:1;}}
+  .modal .close{position:absolute;top:12px;right:14px;background:none;border:0;color:var(--muted);
+    font-size:1.5rem;line-height:1;cursor:pointer;}
+  .m-quad{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
+  .m-hint{font-family:"Fraunces",serif;font-size:1.05rem;line-height:1.4;color:var(--ink);opacity:.85;
+    padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.05);margin-bottom:18px;}
+  .m-q{font-family:"Fraunces",serif;font-size:1.32rem;line-height:1.35;font-weight:600;margin-bottom:16px;}
+  .m-input{width:100%;padding:13px 15px;border-radius:12px;border:1px solid rgba(255,255,255,.18);
+    background:rgba(0,0,0,.2);color:var(--ink);font-family:"Nunito",sans-serif;font-size:1rem;}
+  .m-input:focus{outline:2px solid var(--c,var(--gold));outline-offset:1px;}
+  @media (prefers-reduced-motion: no-preference){ .m-input.wrong{animation:shake .4s;} }
+  @keyframes shake{0%,100%{transform:translateX(0);}20%,60%{transform:translateX(-7px);}40%,80%{transform:translateX(7px);}}
+  .m-check{margin-top:14px;width:100%;padding:13px;border:0;border-radius:12px;cursor:pointer;
+    background:var(--c,var(--gold));color:#20182e;font-family:"Nunito",sans-serif;font-weight:700;font-size:1rem;}
+  .m-feedback{min-height:1.2em;margin-top:12px;text-align:center;font-size:.92rem;color:var(--muted);}
+  .m-feedback.err{color:#F4A6A6;}
+  .m-tip{margin-top:8px;text-align:center;font-size:.86rem;color:var(--gold);display:none;}
+  .m-tip.show{display:block;}
+
+  /* Auflösungs-Ansicht */
+  .reveal{display:none;text-align:center;}
+  .reveal.show{display:block;}
+  .reveal .label{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:10px;}
+  .reveal .date{font-family:"Fraunces",serif;font-size:1.5rem;line-height:1.35;font-weight:600;margin-bottom:20px;}
+  .reveal .ok{padding:12px 26px;border:0;border-radius:999px;cursor:pointer;
+    background:var(--c,var(--gold));color:#20182e;font-family:"Nunito",sans-serif;font-weight:700;font-size:1rem;}
+  .quiz-view.hide{display:none;}
+
+  /* Herz-Explosion */
+  .burst{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden;}
+  .burst span{position:absolute;font-size:1.6rem;will-change:transform,opacity;}
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars" aria-hidden="true"></div>
+
+<main class="wrap">
+  <!-- ===== TEXTE HIER ÄNDERN – Kopf ===== -->
+  <p class="eyebrow">★ Eine kleine Antwort ★</p>
+  <h1>Für dich ✨</h1>
+  <p class="lead">Du hast mir was gebastelt – jetzt bin ich dran.
+     Tipp einen Stern an, löse ein kleines Rätsel über uns – und du schaltest unser Date frei.</p>
+  <p class="hint-line" id="progress">0 von 4 freigeschaltet</p>
+
+  <div class="map" role="group" aria-label="Aktivitäten-Karte">
+    <div class="axis v"></div>
+    <div class="axis h"></div>
+    <span class="axlabel ax-daheim">Daheim →</span>
+    <span class="axlabel ax-outdoor">← Outdoor</span>
+    <span class="axlabel ax-aktiv">↑ Aktiv</span>
+    <span class="axlabel ax-wenig">↓ Wenig aktiv</span>
+
+    <button class="pt" data-key="p1" style="--c:var(--p1); left:72%; top:26%;" aria-label="Stern: Daheim und aktiv"></button>
+    <button class="pt" data-key="p2" style="--c:var(--p2); left:72%; top:74%;" aria-label="Stern: Daheim und wenig aktiv"></button>
+    <button class="pt" data-key="p3" style="--c:var(--p3); left:28%; top:74%;" aria-label="Stern: Outdoor und wenig aktiv"></button>
+    <button class="pt" data-key="p4" style="--c:var(--p4); left:28%; top:26%;" aria-label="Geheimer Stern: Outdoor und aktiv">
+      <span class="glyph"></span>
+    </button>
+  </div>
+
+  <div class="card empty" id="card" aria-live="polite">
+    <div class="quad" id="cardQuad">&nbsp;</div>
+    <div class="clue" id="cardClue">Fahr über einen Stern (oder tipp ihn an) … 👀</div>
+  </div>
+
+  <footer>
+    Mit <span class="heart">❤</span> für dich gemacht<br>
+    Welcher Stern zuerst?
+  </footer>
+</main>
+
+<!-- ===== Modal ===== -->
+<div class="scrim" id="scrim" role="dialog" aria-modal="true" aria-labelledby="mQ">
+  <div class="modal" id="modal">
+    <button class="close" id="close" aria-label="Schließen">×</button>
+
+    <div class="quiz-view" id="quizView">
+      <div class="m-quad" id="mQuad"></div>
+      <div class="m-hint" id="mHint"></div>
+      <div class="m-q" id="mQ"></div>
+      <input class="m-input" id="mInput" type="text" autocomplete="off" placeholder="Deine Antwort …">
+      <button class="m-check" id="mCheck">Prüfen</button>
+      <div class="m-feedback" id="mFeedback"></div>
+      <div class="m-tip" id="mTip"></div>
+    </div>
+
+    <div class="reveal" id="reveal">
+      <div class="label">Euer Date</div>
+      <div class="date" id="mDate"></div>
+      <button class="ok" id="mOk">💗</button>
+    </div>
+  </div>
+</div>
+
+<div class="burst" id="burst" aria-hidden="true"></div>
+
+<script>
+  /* ============================================================
+     ★★★  ALLES ZUM ANPASSEN STEHT HIER  ★★★
+     Für jeden Stern:
+       hint     = der rätselhafte Hinweis (Hover / oben im Fenster)
+       question = die Beziehungs-Frage
+       answers  = akzeptierte Antworten (klein, ohne Sonderzeichen egal)
+       tip      = kleiner Tipp, erscheint nach 2 Fehlversuchen
+       date     = die Auflösung, was das Date ist
+
+     ⚠️  Die Fragen/Antworten unten sind BEISPIELE – bitte durch
+         eure echten ersetzen. Ich kenne sie ja nicht. :)
+     ============================================================ */
+  const DATA = {
+    // Stern oben rechts – das Nudel-Date
+    p1:{ quad:"Daheim · Aktiv",
+         hint:"Drinnen, aber alles andere als faul. Wir machen mit den Händen etwas, das man danach essen kann. 🍽️",
+         question:"Wo haben wir die hohe Kunst des Nudelmachens gelernt?",
+         answers:["diacceroni","diaceroni"],
+         tip:"Reimt sich auf Pepperoni. 🍕",
+         date:"Ein Pasta-Abend – frische Nudeln von Hand, Schürze inklusive. 🍝" },
+
+    // Stern unten rechts – Filmabend daheim
+    p2:{ quad:"Daheim · Wenig aktiv",
+         hint:"Decke, gedämpftes Licht, was Süßes in Reichweite – und dabei planen wir heimlich, wohin es als Nächstes geht. ✈️",
+         question:"Was war unsere erste gemeinsame Streaming-Obsession?",
+         answers:["gossip girl","gossipgirl","gg"],
+         tip:"Upper East Side, ganz viel Drama – und am Ende immer „xoxo“. 💌",
+         date:"Filmabend mit Snacks – und danach planen wir unsere nächste Reise. 🎬✈️" },
+
+    // Stern unten links – Restaurant-Date
+    p3:{ quad:"Outdoor · Wenig aktiv",
+         hint:"Rausgehen, hinsetzen, sich bedienen lassen. Wir müssen nur eins entscheiden: Kerzen oder Pommes? 😏",
+         question:"In welchem Restaurant hattest du das erste Mal die Kette an, die ich dir zu Weihnachten 2023 geschenkt habe?",
+         answers:["sadelles","sadelle","sadelle's","sadells"],
+         tip:"Fast wie ein salziger Fisch, der gern auf einer Pizza Napoli liegt. 🐟🍕",
+         date:"Ein Abendessen auswärts – dieses Mal such ich den Ort aus. 🍽️" },
+
+    // Stern oben links – die Überraschung (Insider-Joke als Schlüssel)
+    p4:{ quad:"Outdoor · Aktiv",
+         hint:"Rausgehen, wenn die Stadt leiser wird. In Bewegung bleiben, kühle Luft – und etwas Süßes zum Schluss. 🌙",
+         question:"Wer ist schon da?",
+         answers:["der stuttgarter","stuttgarter"],
+         tip:"Er kommt aus Baden-Württemberg. 🚗",
+         date:"Ein Nachtspaziergang durch München – und unterwegs holen wir uns ein Eis. 🌙🍦" },
+  };
+
+  /* ---------- Sternenstaub ---------- */
+  const sky=document.getElementById('stars');
+  for(let i=0;i<60;i++){const s=document.createElement('i');
+    s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';
+    s.style.animationDelay=(Math.random()*4)+'s';
+    s.style.transform='scale('+(0.6+Math.random()*1.4)+')';sky.appendChild(s);}
+
+  /* ---------- Elemente ---------- */
+  const card=document.getElementById('card'), cQuad=document.getElementById('cardQuad'), cClue=document.getElementById('cardClue');
+  const prog=document.getElementById('progress'), points=document.querySelectorAll('.pt');
+  const scrim=document.getElementById('scrim'), modal=document.getElementById('modal');
+  const mQuad=document.getElementById('mQuad'), mHint=document.getElementById('mHint'), mQ=document.getElementById('mQ');
+  const mInput=document.getElementById('mInput'), mCheck=document.getElementById('mCheck');
+  const mFeedback=document.getElementById('mFeedback'), mTip=document.getElementById('mTip');
+  const quizView=document.getElementById('quizView'), reveal=document.getElementById('reveal');
+  const mDate=document.getElementById('mDate'), mOk=document.getElementById('mOk'), closeBtn=document.getElementById('close');
+  const burst=document.getElementById('burst');
+
+  const solved=new Set(); let current=null, wrongCount=0, lastFocus=null;
+
+  /* Antworten "tolerant" vergleichen (Groß/Klein, Umlaute, Zeichen egal) */
+  function norm(s){return (s||"").toLowerCase().trim()
+    .replace(/ä/g,'a').replace(/ö/g,'o').replace(/ü/g,'u').replace(/ß/g,'ss')
+    .replace(/[^a-z0-9]/g,'');}
+
+  /* Hover am Desktop: Hinweis in der Karte zeigen */
+  points.forEach(btn=>{
+    const k=btn.dataset.key, d=DATA[k];
+    btn.addEventListener('mouseenter',()=>{
+      if(window.matchMedia('(hover:hover)').matches){
+        card.classList.remove('empty');
+        card.style.borderLeftColor=getComputedStyle(btn).getPropertyValue('--c');
+        cQuad.textContent=d.quad; cClue.textContent=d.hint;
+      }
+    });
+    btn.addEventListener('click',()=>openQuiz(btn));
+  });
+
+  function openQuiz(btn){
+    current=btn; wrongCount=0;
+    const d=DATA[btn.dataset.key];
+    const color=getComputedStyle(btn).getPropertyValue('--c');
+    modal.style.setProperty('--c',color);
+    mQuad.textContent=d.quad; mHint.textContent=d.hint; mQ.textContent=d.question;
+    mInput.value=''; mFeedback.textContent=''; mFeedback.classList.remove('err');
+    mTip.textContent=d.tip; mTip.classList.remove('show');
+    quizView.classList.remove('hide'); reveal.classList.remove('show');
+    lastFocus=btn; scrim.classList.add('open');
+    setTimeout(()=>mInput.focus(),50);
+  }
+
+  function closeQuiz(){
+    scrim.classList.remove('open');
+    if(lastFocus) lastFocus.focus();
+  }
+
+  function check(){
+    const d=DATA[current.dataset.key];
+    const ok=d.answers.some(a=>norm(a)===norm(mInput.value));
+    if(ok){ showReveal(d); return; }
+    wrongCount++;
+    mFeedback.textContent = wrongCount===1 ? "Fast … versuch's nochmal 💭" : "Hmm, noch nicht ganz.";
+    mFeedback.classList.add('err');
+    mInput.classList.remove('wrong'); void mInput.offsetWidth; mInput.classList.add('wrong');
+    if(wrongCount>=2) mTip.classList.add('show');   // Tipp einblenden
+  }
+
+  function showReveal(d){
+    quizView.classList.add('hide');
+    reveal.classList.add('show');
+    mDate.textContent=d.date;
+    solved.add(current.dataset.key);
+    current.classList.add('solved');
+    const g=current.querySelector('.glyph'); if(g) g.textContent='♥';
+    // Fortschritt
+    prog.textContent = solved.size<4 ? (solved.size+" von 4 freigeschaltet")
+                                     : "Alle vier freigeschaltet 💫 jetzt entscheide du!";
+    heartExplosion();
+    setTimeout(()=>mOk.focus(),50);
+  }
+
+  /* ---------- wilde Herz-Explosion ---------- */
+  function heartExplosion(){
+    const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const emojis=['❤','💕','💖','💗','✨','💫','🩷'];
+    const n=reduce?8:34;
+    const cx=window.innerWidth/2, cy=window.innerHeight/2;
+    for(let i=0;i<n;i++){
+      const el=document.createElement('span');
+      el.textContent=emojis[Math.floor(Math.random()*emojis.length)];
+      el.style.left=cx+'px'; el.style.top=cy+'px';
+      const ang=Math.random()*Math.PI*2, dist=reduce?60:(120+Math.random()*260);
+      const dx=Math.cos(ang)*dist, dy=Math.sin(ang)*dist-80;
+      const dur=reduce?600:(900+Math.random()*700);
+      el.style.fontSize=(1.1+Math.random()*1.6)+'rem';
+      burst.appendChild(el);
+      el.animate([
+        {transform:'translate(-50%,-50%) scale(.4) rotate(0deg)',opacity:1},
+        {transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(1.2) rotate(${(Math.random()*720-360)}deg)`,opacity:0}
+      ],{duration:dur,easing:'cubic-bezier(.2,.7,.3,1)',fill:'forwards'});
+      setTimeout(()=>el.remove(),dur+50);
+    }
+  }
+
+  /* ---------- Events ---------- */
+  mCheck.addEventListener('click',check);
+  mInput.addEventListener('keydown',e=>{if(e.key==='Enter')check();});
+  mOk.addEventListener('click',closeQuiz);
+  closeBtn.addEventListener('click',closeQuiz);
+  scrim.addEventListener('click',e=>{if(e.target===scrim)closeQuiz();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&scrim.classList.contains('open'))closeQuiz();});
+</script>
+</body>
+</html>
